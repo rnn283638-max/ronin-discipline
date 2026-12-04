@@ -71,11 +71,28 @@ dialog{background:#141b15;color:var(--text);border:1px solid var(--line);border-
 @media(max-width:520px){.course-switcher-grid{grid-template-columns:1fr}}
 </style>
 
+<style>
+.connection-status{font-size:11px;letter-spacing:.6px;color:var(--muted);padding:7px 2px}
+.connection-status.online{color:#8fca9b}.connection-status.offline{color:#ffb36b}
+.xp-number{font-size:30px;font-weight:900;color:var(--olive)}
+.level-mark{border:1px solid var(--olive);border-radius:12px;padding:8px 12px;color:var(--olive);font-size:12px;letter-spacing:1px}
+.level-mark b{font-size:22px}
+.stats-v7{margin-top:8px}
+.achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.achievement{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel);min-width:0}
+.achievement.unlocked{border-color:var(--olive);background:rgba(130,170,110,.09)}
+.achievement .a-icon{font-size:22px;margin-bottom:5px}
+.achievement strong{display:block;font-size:12px}
+.achievement span{display:block;font-size:10px;color:var(--muted);margin-top:3px;line-height:1.35}
+.backup-warning{border:1px solid #a87b38;border-radius:12px;padding:11px;margin:10px 0;color:#e8c78d;font-size:12px}
+@media(max-width:520px){.app{padding-left:12px;padding-right:12px}.panel{padding:14px}.stats{gap:7px}.stat{padding:10px 6px}.stat strong{font-size:21px}.course-switcher-grid{grid-template-columns:1fr}.course-switch-btn{min-height:50px}.achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{font-size:10px}}
+</style>
 </head>
 <body>
 <div class="app">
 <header><div><div class="brand">RONIN</div><div class="sub">DISCIPLINE / PERSONAL OPERATIONS</div></div><div class="shield">⬡</div></header>
 <div id="dateLabel" class="date"></div>
+<div id="connectionStatus" class="connection-status" role="status">● Проверка подключения…</div>
 
 <section id="home" class="screen active">
   <div class="panel">
@@ -211,8 +228,22 @@ dialog{background:#141b15;color:var(--text);border:1px solid var(--line);border-
 <section id="profile" class="screen">
   <div class="panel" style="text-align:center"><div style="font-size:44px;color:var(--olive)">⬡</div><h2 style="letter-spacing:2px;margin:5px">RONIN OPERATIVE</h2><div class="sub">PERSONAL DEVELOPMENT SYSTEM</div></div>
   <div class="stats"><div class="stat"><strong id="statDone">0</strong><span>Задач выполнено</span></div><div class="stat"><strong id="statWorkouts">0</strong><span>Тренировок</span></div><div class="stat"><strong id="statLessons">0</strong><span>Уроков</span></div></div>
+  <div class="section-head">УРОВЕНЬ И ДОСТИЖЕНИЯ</div>
+  <div class="panel">
+    <div class="row between"><div><div class="small muted">ОПЫТ RONIN</div><div class="xp-number"><span id="roninXP">0</span> XP</div></div><div class="level-mark">LVL <b id="roninLevel">1</b></div></div>
+    <div class="bar"><i id="xpBar" style="width:0%"></i></div>
+    <div class="small muted" id="xpNext">До следующего уровня: 100 XP</div>
+  </div>
+  <div class="section-head">СТАТИСТИКА</div>
+  <div class="stats stats-v7">
+    <div class="stat"><strong id="v7StudyMinutes">0</strong><span>Минут работы</span></div>
+    <div class="stat"><strong id="v7StudyLessons">0</strong><span>Уроков курса</span></div>
+    <div class="stat"><strong id="v7Streak">0</strong><span>Дней активности</span></div>
+  </div>
+  <div class="section-head">НАГРАДЫ</div>
+  <div class="achievement-grid" id="achievementGrid"></div>
   <div class="section-head">ДАННЫЕ И РЕЗЕРВНАЯ КОПИЯ</div>
-  <div class="panel"><p class="small muted">Прогресс хранится локально в браузере. Экспортируй резервную копию время от времени, чтобы не потерять данные.</p><div class="row"><button class="btn" onclick="exportData()">Экспорт данных</button><button class="btn secondary" onclick="document.getElementById('importFile').click()">Импорт</button></div><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)"></div>
+  <div class="panel"><div class="backup-warning" id="backupReminder">Проверка резервной копии…</div><p class="small muted">Прогресс хранится локально в браузере. Экспортируй резервную копию время от времени, чтобы не потерять данные.</p><div class="row"><button class="btn" onclick="exportData()">Экспорт данных</button><button class="btn secondary" onclick="document.getElementById('importFile').click()">Импорт</button></div><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)"></div>
   <div class="notice">Подсказка: после добавления на главный экран открывай RONIN с его иконки. Не очищай данные Safari, если не сделал резервную копию.</div>
   <div class="section-head">УПРАВЛЕНИЕ</div><button class="btn ghost" onclick="resetProgress()">Сбросить весь прогресс</button>
 </section>
@@ -459,12 +490,68 @@ function renderWork(){const today=dateKey(new Date()),items=(data.workEntries||[
 function openWorkout(){document.getElementById('workoutDialog').showModal()}
 document.getElementById('saveWorkout').addEventListener('click',e=>{e.preventDefault();data.workouts.unshift({id:crypto.randomUUID(),date:new Date().toISOString(),title:document.getElementById('workoutTitle').value,details:document.getElementById('workoutDetails').value,duration:Number(document.getElementById('workoutDuration').value)||30});document.getElementById('workoutDialog').close();save()});
 function renderWorkouts(){const el=document.getElementById('workoutList');el.innerHTML=data.workouts.length?data.workouts.map(w=>`<div class="course"><div class="row between"><strong>${escapeHtml(w.title)}</strong><span class="small" style="color:var(--olive)">${w.duration} мин</span></div><p class="small muted">${escapeHtml(w.details)}</p><div class="meta">${new Date(w.date).toLocaleDateString('ru-RU')}</div></div>`).join(''):'<div class="empty">Пока нет записей. Добавь первую тренировку.</div>'}
-function renderProfile(){document.getElementById('statDone').textContent=data.tasks.filter(t=>t.done).length;document.getElementById('statWorkouts').textContent=data.workouts.length;document.getElementById('statLessons').textContent=data.courses.reduce((a,c)=>a+c.done,0)}
+function roninMetrics(){
+ const doneTasks=data.tasks.filter(t=>t.done).length,workouts=data.workouts.length;
+ const courseLessons=Object.values(data.studyCompleted||{}).filter(Boolean).length;
+ const englishLessons=Object.values(data.englishCourseCompleted||{}).filter(Boolean).length;
+ const legacyLessons=data.courses.reduce((a,c)=>a+(Number(c.done)||0),0);
+ const lessons=courseLessons+englishLessons+legacyLessons;
+ const minutes=(data.workEntries||[]).reduce((a,x)=>a+(Number(x.minutes)||0),0);
+ const xp=doneTasks*10+workouts*15+lessons*20+Math.floor(minutes/30)*5;
+ const activeDays=new Set();
+ data.tasks.filter(t=>t.done).forEach(t=>activeDays.add(t.date));
+ (data.workEntries||[]).forEach(x=>activeDays.add(x.date));
+ data.workouts.forEach(x=>activeDays.add(String(x.date||'').slice(0,10)));
+ let streak=0,d=new Date();d.setHours(0,0,0,0);
+ if(!activeDays.has(dateKey(d)))d.setDate(d.getDate()-1);
+ while(activeDays.has(dateKey(d))){streak++;d.setDate(d.getDate()-1)}
+ return {doneTasks,workouts,lessons,minutes,xp,streak};
+}
+function renderProfile(){
+ const m=roninMetrics(),level=Math.floor(m.xp/100)+1,within=m.xp%100;
+ document.getElementById('statDone').textContent=m.doneTasks;
+ document.getElementById('statWorkouts').textContent=m.workouts;
+ document.getElementById('statLessons').textContent=m.lessons;
+ document.getElementById('roninXP').textContent=m.xp;
+ document.getElementById('roninLevel').textContent=level;
+ document.getElementById('xpBar').style.width=within+'%';
+ document.getElementById('xpNext').textContent='До уровня '+(level+1)+': '+(100-within)+' XP';
+ document.getElementById('v7StudyMinutes').textContent=m.minutes;
+ document.getElementById('v7StudyLessons').textContent=m.lessons;
+ document.getElementById('v7Streak').textContent=m.streak;
+ const awards=[
+  ['🎯','Первый шаг','Выполнить первую задачу',m.doneTasks>=1],
+  ['📚','Ученик','Завершить 5 уроков',m.lessons>=5],
+  ['🧠','Знаток','Завершить 20 уроков',m.lessons>=20],
+  ['🏃','В движении','Записать первую тренировку',m.workouts>=1],
+  ['⏱️','Рабочий ритм','Набрать 120 минут работы',m.minutes>=120],
+  ['🔥','Серия','Активность 3 дня подряд',m.streak>=3],
+  ['⭐','Опытный','Набрать 500 XP',m.xp>=500],
+  ['🏅','Мастер дисциплины','Набрать 1000 XP',m.xp>=1000]
+ ];
+ document.getElementById('achievementGrid').innerHTML=awards.map(a=>`<div class="achievement ${a[3]?'unlocked':''}"><div class="a-icon">${a[0]}</div><strong>${a[1]}</strong><span>${a[2]}${a[3]?' • Получено':''}</span></div>`).join('');
+ const last=data.lastBackupAt?new Date(data.lastBackupAt):null,days=last?Math.floor((Date.now()-last.getTime())/86400000):null;
+ const warn=document.getElementById('backupReminder');
+ if(warn)warn.textContent=!last?'Резервная копия ещё не создавалась. Рекомендуем экспортировать данные сейчас.':days>=14?'Последняя копия сделана '+days+' дн. назад. Пора обновить резервную копию.':'Последняя копия: '+last.toLocaleDateString('ru-RU')+'. Следующее напоминание через 14 дней.';
+}
+function exportData(){
+ data.lastBackupAt=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(data));
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='ronin-backup-'+dateKey(new Date())+'.json';a.click();URL.revokeObjectURL(a.href);renderAll();
+}
 function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ronin-backup-'+dateKey(new Date())+'.json';a.click();URL.revokeObjectURL(a.href)}
 function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x.tasks)||!Array.isArray(x.courses)||!Array.isArray(x.workouts))throw 0;data=x;save();alert('Резервная копия восстановлена.')}catch(err){alert('Не удалось прочитать файл резервной копии.')}};r.readAsText(f)}
 function resetProgress(){if(confirm('Точно удалить все задачи, уроки и тренировки? Сначала экспортируй резервную копию.')){localStorage.removeItem(KEY);data=loadData();save()}}
 function seedDayOne(){if(data.tasks.length)return;const today=dateKey(new Date());const seeds=[['Утренняя зарядка','Спорт','07:15'],['Английский: приветствия и 10 новых слов','Английский','08:00'],['Рабочая сессия','Работа','09:00'],['Программирование / кибербезопасность','Программирование','11:30'],['FPV: тренировка в симуляторе','FPV','13:00'],['Подведение итогов дня','Дисциплина','20:00']];data.tasks=seeds.map(x=>({id:crypto.randomUUID(),title:x[0],category:x[1],time:x[2],date:today,done:false}));}
-migrateData();seedDayOne();renderAll();startQuiz();
+function updateConnectionStatus(){
+ const el=document.getElementById('connectionStatus');if(!el)return;
+ const online=navigator.onLine;
+ el.textContent=online?'● В СЕТИ':'● АВТОНОМНЫЙ РЕЖИМ — ДАННЫЕ НА ЭТОМ УСТРОЙСТВЕ';
+ el.classList.toggle('online',online);el.classList.toggle('offline',!online);
+}
+window.addEventListener('online',updateConnectionStatus);
+window.addEventListener('offline',updateConnectionStatus);
+migrateData();seedDayOne();renderAll();startQuiz();updateConnectionStatus();
 if('serviceWorker' in navigator && location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 </script>
 </body></html>
