@@ -59,6 +59,18 @@ input,select,textarea{width:100%;background:#0e140f;color:var(--text);border:1px
 dialog{background:#141b15;color:var(--text);border:1px solid var(--line);border-radius:18px;width:min(92%,480px);padding:20px}dialog::backdrop{background:#000a}.actions{display:flex;gap:8px;justify-content:flex-end}
 @media(min-width:650px){.app{padding-top:28px}.task:hover{border-color:var(--olive2)}}
 </style>
+
+<style>
+.course-switcher{margin:14px 0 18px;padding:14px;border:1px solid var(--line,#29312e);border-radius:14px;background:rgba(255,255,255,.025)}
+.course-switcher-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.course-switch-btn{min-height:48px;padding:11px 12px;border:1px solid var(--line,#39413e);border-radius:11px;background:#111915;color:var(--text,#f1f4f2);font:inherit;font-weight:750;text-align:left;cursor:pointer}
+.course-switch-btn.active{border-color:#83c99a;background:#193324;box-shadow:inset 0 0 0 1px #83c99a}
+.study-panel{margin-top:12px}
+.study-panel[hidden]{display:none!important}
+#studyTrackTabs{display:none!important}
+@media(max-width:520px){.course-switcher-grid{grid-template-columns:1fr}}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -95,10 +107,22 @@ dialog{background:#141b15;color:var(--text);border:1px solid var(--line);border-
   <div class="panel"><div class="panel-title">УЧЕБНЫЕ НАПРАВЛЕНИЯ</div><div class="small muted">Отмечай завершённые уроки. Прогресс сохраняется на этом устройстве.</div></div>
   <div id="courses"></div>
 
+  <div class="course-switcher" id="courseSwitcher">
+    <div class="small muted" style="margin:0 0 10px">ВЫБЕРИ КУРС — НАЖМИ ЕЩЁ РАЗ, ЧТОБЫ ЗАКРЫТЬ</div>
+    <div class="course-switcher-grid">
+      <button class="course-switch-btn" data-course="english" onclick="toggleStudyPanel('english')">🇬🇧 Английский</button>
+      <button class="course-switch-btn" data-course="python" onclick="toggleStudyPanel('python')">💻 Программирование</button>
+      <button class="course-switch-btn" data-course="cyber" onclick="toggleStudyPanel('cyber')">🛡️ Кибербезопасность</button>
+      <button class="course-switch-btn" data-course="fpv" onclick="toggleStudyPanel('fpv')">🚁 Пилотирование FPV</button>
+    </div>
+  </div>
+  <div id="studyTechnicalPanel" class="study-panel" hidden>
   <div class="section-head">АКАДЕМИЯ RONIN / ПОЛНЫЕ КУРСЫ</div>
   <div class="course" id="studyAcademy"><div class="row between"><strong>Выбери направление</strong><span class="small muted">30 уроков в каждом</span></div>
   <div class="level-tabs" id="studyTrackTabs"></div><div class="row between" style="margin:12px 0 6px"><strong id="studyTrackTitle">Python с нуля</strong><span class="small muted" id="studyTrackProgress">0 / 30</span></div>
   <div class="bar"><i id="studyTrackBar" style="width:0%"></i></div><div class="small muted" id="studyTrackIntro"></div><div id="studyLessonList"></div></div>
+  </div>
+  <div id="studyEnglishPanel" class="study-panel" hidden>
   <div class="section-head">АНГЛИЙСКИЙ / ПОШАГОВЫЙ КУРС A1–B1</div>
   <div class="course" id="englishCourse">
     <div class="row between"><strong>Три уровня обучения</strong><span class="small muted" id="englishCourseProgress">0 / 18 уроков</span></div>
@@ -157,6 +181,7 @@ dialog{background:#141b15;color:var(--text);border:1px solid var(--line);border-
   </div>
   <div class="notice" id="englishStats">Завершённые тесты и лучший результат будут сохраняться на этом устройстве.</div>
   <div class="section-head">ПЛАН НА 30 ДНЕЙ</div><div id="curriculum"></div>
+  </div>
 </section>
 
 <section id="work" class="screen">
@@ -299,6 +324,20 @@ function renderStudyTracks(){
  document.getElementById('studyTrackTabs').innerHTML=Object.keys(names).map(k=>`<button class="btn ${activeStudyTrack===k?'':'secondary'}" onclick="selectStudyTrack('${k}')">${names[k]}</button>`).join('');
  document.getElementById('studyTrackTitle').textContent=names[activeStudyTrack];document.getElementById('studyTrackProgress').textContent=count+' / 30 уроков';document.getElementById('studyTrackBar').style.width=Math.round(count/30*100)+'%';document.getElementById('studyTrackIntro').textContent=intro[activeStudyTrack];
  document.getElementById('studyLessonList').innerHTML=list.map((x,i)=>{let d=!!done[studyKey(activeStudyTrack,i)];return `<div class="lesson-card ${d?'completed':''}"><div class="row between"><h4>${i+1}. ${escapeHtml(x[0])}</h4><span class="small muted">${d?'✓ Готово':'Урок '+(i+1)}</span></div><div class="lesson-detail">${escapeHtml(x[1])}</div><div class="lesson-exercise"><b class="small">ПРАКТИЧЕСКОЕ ЗАДАНИЕ</b><div class="lesson-detail">${escapeHtml(x[2])}</div><input id="studyAnswer${i}" type="text" placeholder="Введи ответ" autocomplete="off"><div class="lesson-actions"><button class="btn" onclick="checkStudyLesson('${activeStudyTrack}',${i})">Проверить ответ</button><button class="btn secondary" onclick="showStudyHint('${activeStudyTrack}',${i})">Подсказка</button></div><div class="lesson-feedback" id="studyFeedback${i}"></div></div><div class="lesson-actions"><button class="btn ${d?'secondary':'ghost'}" onclick="toggleStudyLesson('${activeStudyTrack}',${i})">${d?'Снять отметку':'Отметить завершённым'}</button></div></div>`}).join('');
+}
+function toggleStudyPanel(kind){
+ const tech=document.getElementById('studyTechnicalPanel');
+ const eng=document.getElementById('studyEnglishPanel');
+ const btns=document.querySelectorAll('.course-switch-btn');
+ const current=kind==='english'?eng:tech;
+ const wasOpen=!current.hidden && (kind==='english' || activeStudyTrack===kind);
+ tech.hidden=true;eng.hidden=true;
+ btns.forEach(b=>b.classList.remove('active'));
+ if(wasOpen)return;
+ current.hidden=false;
+ const btn=document.querySelector('.course-switch-btn[data-course="'+kind+'"]');
+ if(btn)btn.classList.add('active');
+ if(kind!=='english'){activeStudyTrack=kind;renderStudyTracks();}
 }
 function selectStudyTrack(k){activeStudyTrack=k;renderStudyTracks();}
 function normStudy(s){return String(s||'').toLowerCase().trim().replace(/[’']/g,'').replace(/[.,!?]/g,'').replace(/ё/g,'е').replace(/\s+/g,' ');}
