@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111610">
+<meta name="theme-color" content="#fff4f8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="RONIN">
+<meta name="apple-mobile-web-app-title" content="SAKURA">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>RONIN: DISCIPLINE</title>
+<title>SAKURA — личная система развития</title>
 <style>
 :root{--bg:#0b0f0c;--panel:#141b15;--panel2:#1b241c;--line:#29352a;--olive:#a0b66a;--olive2:#6f8546;--text:#eef2e9;--muted:#9ba694;--red:#c77a68}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#182219 0,#0b0f0c 55%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
@@ -58,6 +58,29 @@ input,select,textarea{width:100%;background:#0e140f;color:var(--text);border:1px
 .notice{border:1px solid #586943;background:#202b1c;border-radius:12px;padding:12px;font-size:12px;color:#dce7cb;line-height:1.5}
 dialog{background:#141b15;color:var(--text);border:1px solid var(--line);border-radius:18px;width:min(92%,480px);padding:20px}dialog::backdrop{background:#000a}.actions{display:flex;gap:8px;justify-content:flex-end}
 @media(min-width:650px){.app{padding-top:28px}.task:hover{border-color:var(--olive2)}}
+/* SAKURA theme: plum night with sakura-pink accents */
+:root{--bg:#160d19;--panel:#241529;--panel2:#321d36;--line:#57334f;--olive:#f2a6c8;--olive2:#c96b9e;--text:#fff0f7;--muted:#c5a9bd;--red:#ff829c}
+body{background:radial-gradient(ellipse at top,#492343 0,#1d1022 48%,#120b16 100%)}
+.panel{background:linear-gradient(145deg,#321d36,#211328)}
+.ring:after{background:#321d36}
+.ring{background:conic-gradient(var(--olive) var(--p,0%),#54334f 0)}
+.bar{background:#54334f}
+.btn{color:#291326;background:linear-gradient(135deg,#ffc4dc,#e98bb8)}
+.btn.secondary{background:#472742;color:var(--text);border-color:var(--line)}
+.btn.ghost{color:var(--olive);border-color:var(--line)}
+.check{border-color:#b77b9d;color:#291326}
+nav{background:#211328ed;border-top-color:var(--line)}
+input,select,textarea,.lesson-exercise,.voice-line,.quiz-answer{background:#1b1020;color:var(--text)}
+.day.sel,.course-switch-btn.active{background:#4b2945;border-color:#f2a6c8;color:#ffe8f3}
+.lesson-card,.course-switch-btn{background:#25162b}
+.lesson-card.completed{border-color:#d77eaa}
+.quiz-answer.correct{border-color:#f2a6c8;background:#4b2945}
+.quiz-answer.wrong{border-color:#ff829c;background:#49202e}
+.notice{border-color:#a85c88;background:#40233d;color:#ffe5f1}
+.connection-status.online{color:#f2a6c8}
+.achievement.unlocked{border-color:#f2a6c8;background:rgba(242,166,200,.12)}
+.backup-warning{border-color:#b77b9d;color:#ffd2e4}
+.course-switch-btn.active{box-shadow:inset 0 0 0 1px #f2a6c8}
 </style>
 
 <style>
@@ -87,10 +110,67 @@ dialog{background:#141b15;color:var(--text);border:1px solid var(--line);border-
 .backup-warning{border:1px solid #a87b38;border-radius:12px;padding:11px;margin:10px 0;color:#e8c78d;font-size:12px}
 @media(max-width:520px){.app{padding-left:12px;padding-right:12px}.panel{padding:14px}.stats{gap:7px}.stat{padding:10px 6px}.stat strong{font-size:21px}.course-switcher-grid{grid-template-columns:1fr}.course-switch-btn{min-height:50px}.achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{font-size:10px}}
 </style>
+
+
+
+
+<style id="sakura-final-pink">
+:root{
+ --bg:#fff4f8!important;--panel:#ffffff!important;--panel2:#fff0f5!important;
+ --line:#efc9d8!important;--olive:#d978a3!important;--olive2:#b94f80!important;
+ --text:#552d43!important;--muted:#987184!important;--red:#cf526f!important;
+ color-scheme:light;
+}
+html,body{background:#fff4f8!important;color:#552d43!important}
+body{background:linear-gradient(180deg,#ffe8f0 0%,#fff5f8 42%,#fffafd 100%)!important}
+body,body *{scrollbar-color:#e4a6bf #fff4f8}
+.brand{color:#783b5b!important}
+.sub,.panel-title,.routine time,.shield,.section-head{color:#bd5d89!important}
+.panel,.task,.course,.stat,.lesson-card,.course-switcher,.work-entry,.achievement{
+ background:#fff!important;color:#552d43!important;border-color:#efc9d8!important;
+ box-shadow:0 5px 18px rgba(142,69,105,.07)!important
+}
+.panel{background:linear-gradient(145deg,#fff,#fff1f6)!important}
+.panel-title,.task-name,.course h3,.lesson-card h4,.achievement strong{color:#66334e!important}
+.progress-top,.task-main,.lesson-detail,.lesson-detail b{color:#552d43!important}
+.ring{background:conic-gradient(#df8eb0 var(--p,0%),#f5dce6 0)!important}
+.ring:after{background:#fff!important}
+.ring span,.xp-number,.level-mark{color:#bd5d89!important}
+.bar{background:#f5dce6!important}
+.bar>i{background:linear-gradient(90deg,#f6bfd3,#d978a3)!important}
+.btn,.level-tabs .btn.active{
+ background:linear-gradient(135deg,#f9cddd,#e99aba)!important;color:#592b43!important;
+ border:1px solid #e8adc4!important
+}
+.btn.secondary,.course-switch-btn{
+ background:#fff0f5!important;color:#713d58!important;border:1px solid #efcada!important
+}
+.btn.ghost{background:transparent!important;color:#b94f80!important;border:1px solid #e9bfd0!important}
+.check{border-color:#d58aaa!important;color:#592b43!important}
+.check.done{background:#e99aba!important;border-color:#e99aba!important}
+nav{background:rgba(255,249,251,.97)!important;border-top:1px solid #efc9d8!important}
+nav button{color:#987184!important}nav button.active{color:#bd5d89!important}
+input,select,textarea,.lesson-exercise,.voice-line,.quiz-answer{
+ background:#fffafd!important;color:#552d43!important;border:1px solid #efcada!important
+}
+label,.muted,.date,.meta,.lesson-meta,.lesson-feedback,.voice-translation{color:#987184!important}
+.day{background:#fff!important;border-color:#efc9d8!important;color:#987184!important}
+.day.sel,.course-switch-btn.active{background:#ffe5ef!important;border-color:#d978a3!important;color:#8a3c61!important}
+.day.has:after{color:#d978a3!important}
+.lesson-card.completed{border-color:#d978a3!important;background:#fff5f8!important}
+.quiz-answer.correct{border-color:#d978a3!important;background:#ffeaf2!important}
+.quiz-answer.wrong{border-color:#cf526f!important;background:#fff0f1!important}
+.notice{border-color:#e8b3c9!important;background:#fff0f5!important;color:#713d58!important}
+dialog{background:#fff8fb!important;color:#552d43!important;border-color:#efcada!important}
+.course-switch-btn.active{box-shadow:inset 0 0 0 1px #d978a3!important}
+.connection-status.online{color:#b94f80!important}
+.achievement.unlocked{border-color:#d978a3!important;background:#fff0f5!important}
+.backup-warning{border-color:#d58aaa!important;color:#a34c73!important}
+
 </head>
 <body>
 <div class="app">
-<header><div><div class="brand">RONIN</div><div class="sub">DISCIPLINE / PERSONAL OPERATIONS</div></div><div class="shield">⬡</div></header>
+<header><div><div class="brand">SAKURA</div><div class="sub">PERSONAL GROWTH / DAILY FLOW</div></div><div class="shield">⬡</div></header>
 <div id="dateLabel" class="date"></div>
 <div id="connectionStatus" class="connection-status" role="status">● Проверка подключения…</div>
 
@@ -134,7 +214,7 @@ dialog{background:#141b15;color:var(--text);border:1px solid var(--line);border-
     </div>
   </div>
   <div id="studyTechnicalPanel" class="study-panel" hidden>
-  <div class="section-head">АКАДЕМИЯ RONIN / ПОЛНЫЕ КУРСЫ</div>
+  <div class="section-head">АКАДЕМИЯ SAKURA / ПОЛНЫЕ КУРСЫ</div>
   <div class="course" id="studyAcademy"><div class="row between"><strong>Выбери направление</strong><span class="small muted">30 уроков в каждом</span></div>
   <div class="level-tabs" id="studyTrackTabs"></div><div class="row between" style="margin:12px 0 6px"><strong id="studyTrackTitle">Python с нуля</strong><span class="small muted" id="studyTrackProgress">0 / 30</span></div>
   <div class="bar"><i id="studyTrackBar" style="width:0%"></i></div><div class="small muted" id="studyTrackIntro"></div><div id="studyLessonList"></div></div>
@@ -226,11 +306,11 @@ dialog{background:#141b15;color:var(--text);border:1px solid var(--line);border-
 </section>
 
 <section id="profile" class="screen">
-  <div class="panel" style="text-align:center"><div style="font-size:44px;color:var(--olive)">⬡</div><h2 style="letter-spacing:2px;margin:5px">RONIN OPERATIVE</h2><div class="sub">PERSONAL DEVELOPMENT SYSTEM</div></div>
+  <div class="panel" style="text-align:center"><div style="font-size:44px;color:var(--olive)">⬡</div><h2 style="letter-spacing:2px;margin:5px">SAKURA</h2><div class="sub">PERSONAL DEVELOPMENT SYSTEM</div></div>
   <div class="stats"><div class="stat"><strong id="statDone">0</strong><span>Задач выполнено</span></div><div class="stat"><strong id="statWorkouts">0</strong><span>Тренировок</span></div><div class="stat"><strong id="statLessons">0</strong><span>Уроков</span></div></div>
   <div class="section-head">УРОВЕНЬ И ДОСТИЖЕНИЯ</div>
   <div class="panel">
-    <div class="row between"><div><div class="small muted">ОПЫТ RONIN</div><div class="xp-number"><span id="roninXP">0</span> XP</div></div><div class="level-mark">LVL <b id="roninLevel">1</b></div></div>
+    <div class="row between"><div><div class="small muted">ОПЫТ SAKURA</div><div class="xp-number"><span id="roninXP">0</span> XP</div></div><div class="level-mark">LVL <b id="roninLevel">1</b></div></div>
     <div class="bar"><i id="xpBar" style="width:0%"></i></div>
     <div class="small muted" id="xpNext">До следующего уровня: 100 XP</div>
   </div>
@@ -244,7 +324,7 @@ dialog{background:#141b15;color:var(--text);border:1px solid var(--line);border-
   <div class="achievement-grid" id="achievementGrid"></div>
   <div class="section-head">ДАННЫЕ И РЕЗЕРВНАЯ КОПИЯ</div>
   <div class="panel"><div class="backup-warning" id="backupReminder">Проверка резервной копии…</div><p class="small muted">Прогресс хранится локально в браузере. Экспортируй резервную копию время от времени, чтобы не потерять данные.</p><div class="row"><button class="btn" onclick="exportData()">Экспорт данных</button><button class="btn secondary" onclick="document.getElementById('importFile').click()">Импорт</button></div><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)"></div>
-  <div class="notice">Подсказка: после добавления на главный экран открывай RONIN с его иконки. Не очищай данные Safari, если не сделал резервную копию.</div>
+  <div class="notice">Подсказка: после добавления на главный экран открывай SAKURA с её иконки. Не очищай данные Safari, если не сделал резервную копию.</div>
   <div class="section-head">УПРАВЛЕНИЕ</div><button class="btn ghost" onclick="resetProgress()">Сбросить весь прогресс</button>
 </section>
 </div>

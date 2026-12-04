@@ -1,12 +1,12 @@
 {
-  "name": "RONIN: DISCIPLINE",
-  "short_name": "RONIN",
-  "description": "Тактический центр личного развития: задачи, календарь, обучение и спорт.",
+  "name": "SAKURA — личная система развития",
+  "short_name": "SAKURA",
+  "description": "Личная система развития: задачи, календарь, обучение и спорт.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b0f0c",
-  "theme_color": "#111610",
+  "background_color": "#fff4f8",
+  "theme_color": "#fff4f8",
   "icons": [
     {
       "src": "icon-192.png",
