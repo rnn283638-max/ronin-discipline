@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111610">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RONIN">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>RONIN: DISCIPLINE</title>
+<style>
+:root{--bg:#0b0f0c;--panel:#141b15;--panel2:#1b241c;--line:#29352a;--olive:#a0b66a;--olive2:#6f8546;--text:#eef2e9;--muted:#9ba694;--red:#c77a68}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#182219 0,#0b0f0c 55%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{max-width:760px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px 20px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.brand{font-weight:900;letter-spacing:4px;font-size:25px}.sub{font-size:9px;letter-spacing:1.6px;color:var(--olive);margin-top:4px}
+.shield{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px;color:var(--olive);font-size:23px}
+.date{font-size:11px;color:var(--muted);letter-spacing:1px;margin:6px 0 16px;text-transform:uppercase}
+.panel{background:linear-gradient(145deg,#172019,#111712);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 10px 28px #0003}
+.panel-title{font-size:11px;letter-spacing:1.4px;color:var(--olive);font-weight:800;margin-bottom:12px}
+.progress-top{display:flex;justify-content:space-between;align-items:center}.percent{font-size:40px;font-weight:800}.ring{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--olive) var(--p,0%),#303a30 0);position:relative}.ring:after{content:"";position:absolute;inset:7px;border-radius:50%;background:#172019}.ring span{z-index:1;color:var(--olive)}
+.bar{height:7px;border-radius:9px;background:#303a30;overflow:hidden;margin:12px 0 8px}.bar>i{display:block;height:100%;width:0;background:var(--olive);border-radius:9px}
+.muted{color:var(--muted)}.small{font-size:12px}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px;font-size:11px;font-weight:800;letter-spacing:1.3px;color:var(--muted)}
+.btn{background:var(--olive);color:#10150e;border:0;border-radius:11px;padding:10px 13px;font-weight:800;font-size:12px}.btn.secondary{background:#263326;color:var(--text);border:1px solid var(--line)}.btn.ghost{background:transparent;color:var(--olive);border:1px solid var(--line)}
+.task{display:flex;align-items:center;gap:12px;padding:13px;background:var(--panel);border:1px solid var(--line);border-radius:13px;margin:8px 0}
+.check{width:24px;height:24px;border-radius:50%;border:1.5px solid #71806a;background:transparent;color:#10150e;flex:none}.check.done{background:var(--olive);border-color:var(--olive);font-weight:900}
+.task-main{flex:1;min-width:0}.task-name{font-size:14px;font-weight:650}.task-name.done{text-decoration:line-through;color:var(--muted)}.meta{font-size:9px;color:var(--muted);letter-spacing:.8px;margin-top:5px;text-transform:uppercase}
+.routine{display:grid;grid-template-columns:52px 20px 1fr;gap:10px;align-items:center;padding:7px 0;font-size:13px}.routine time{color:var(--olive);font:700 12px monospace}.routine .ico{color:var(--muted)}
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#101610f2;backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 5px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:space-around}
+nav button{background:none;border:0;color:var(--muted);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:54px}nav button b{font-size:19px;font-weight:500}nav button.active{color:var(--olive)}
+.screen{display:none}.screen.active{display:block}
+.course{padding:15px;background:var(--panel);border:1px solid var(--line);border-radius:15px;margin:10px 0}.course h3{margin:0 0 5px;font-size:15px}.course .bar{margin:12px 0 8px}
+input,select,textarea{width:100%;background:#0e140f;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;margin:5px 0 12px;outline:none}label{font-size:11px;color:var(--muted)}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.daygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:12px 0}.day{padding:10px 0;text-align:center;border-radius:9px;background:var(--panel);border:1px solid var(--line);font-size:12px;color:var(--muted)}.day.sel{border-color:var(--olive);color:var(--olive);background:#263326}.day.has:after{content:"•";display:block;color:var(--olive);line-height:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px;text-align:center}.stat strong{font-size:23px;display:block}.stat span{font-size:10px;color:var(--muted)}
+
+.level-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+.level-tabs .btn{padding:9px 5px;font-size:10px}
+.level-tabs .btn.active{background:var(--olive);color:#10150e;border-color:var(--olive)}
+.lesson-card{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0;background:#111811}
+.lesson-card.completed{border-color:#687b4c}
+.lesson-card h4{font-size:13px;margin:0 0 7px}
+.lesson-meta{font-size:10px;color:var(--muted);margin-bottom:8px}
+.lesson-detail{font-size:12px;line-height:1.55;color:var(--text);margin:7px 0}
+.lesson-detail b{color:var(--olive)}
+.lesson-exercise{padding:10px;background:#0b100c;border-radius:9px;margin-top:9px}
+.lesson-exercise input{margin:7px 0;width:100%}
+.lesson-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.lesson-actions .btn{flex:1}
+.lesson-feedback{font-size:11px;min-height:17px;color:var(--muted);margin-top:7px}
+
+.voice-line{padding:13px;background:#0e140f;border:1px solid var(--line);border-radius:12px;margin:10px 0}.voice-phrase{font-size:19px;font-weight:800;line-height:1.45;margin:8px 0}.voice-translation{font-size:12px;color:var(--muted)}.voice-feedback{font-size:12px;line-height:1.5;min-height:20px;margin-top:10px;color:var(--muted)}.voice-input{margin:8px 0 4px}.voice-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.voice-actions button{width:100%}.quiz-answer{display:block;width:100%;text-align:left;background:#0e140f;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;margin:7px 0}.quiz-answer:disabled{opacity:1}.quiz-answer.correct{border-color:var(--olive);background:#25331f}.quiz-answer.wrong{border-color:var(--red);background:#38221e}.work-entry{padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:8px 0}.empty{text-align:center;padding:22px;color:var(--muted);font-size:13px}
+.notice{border:1px solid #586943;background:#202b1c;border-radius:12px;padding:12px;font-size:12px;color:#dce7cb;line-height:1.5}
+dialog{background:#141b15;color:var(--text);border:1px solid var(--line);border-radius:18px;width:min(92%,480px);padding:20px}dialog::backdrop{background:#000a}.actions{display:flex;gap:8px;justify-content:flex-end}
+@media(min-width:650px){.app{padding-top:28px}.task:hover{border-color:var(--olive2)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="brand">RONIN</div><div class="sub">DISCIPLINE / PERSONAL OPERATIONS</div></div><div class="shield">⬡</div></header>
+<div id="dateLabel" class="date"></div>
+
+<section id="home" class="screen active">
+  <div class="panel">
+    <div class="progress-top"><div><div class="panel-title">МИССИЯ ДНЯ</div><div class="percent" id="percent">0%</div></div><div class="ring" id="ring"><span>◈</span></div></div>
+    <div class="bar"><i id="progressBar"></i></div>
+    <div class="row between small muted"><span id="doneCount">0 выполнено</span><span id="allCount">0 всего</span></div>
+  </div>
+  <div class="section-head"><span id="taskHeading">ЗАДАЧИ НА СЕГОДНЯ</span><button class="btn ghost" onclick="openTask()">＋ Добавить</button></div>
+  <div id="taskList"></div>
+  <div class="panel" style="margin-top:18px">
+    <div class="panel-title">ОПОРНЫЙ РЕЖИМ</div>
+    <div class="routine"><time>07:00</time><span class="ico">☀</span><span>Подъём, заправить кровать</span></div>
+    <div class="routine"><time>08:00</time><span class="ico">文</span><span>Английский язык</span></div>
+    <div class="routine"><time>09:00</time><span class="ico">▣</span><span>Работа — 2 часа</span></div>
+    <div class="routine"><time>11:30</time><span class="ico">⌘</span><span>Программирование / кибербезопасность</span></div>
+    <div class="routine"><time>13:00</time><span class="ico">✈</span><span>FPV-симулятор</span></div>
+    <div class="routine"><time>15:00</time><span class="ico">⚑</span><span>Спорт / восстановление</span></div>
+    <div class="routine"><time>20:00</time><span class="ico">✓</span><span>Итоги дня</span></div>
+    <div class="routine"><time>21:00</time><span class="ico">☾</span><span>Сон</span></div>
+  </div>
+</section>
+
+<section id="calendar" class="screen">
+  <div class="panel"><div class="panel-title">КАЛЕНДАРЬ / 30-ДНЕВНАЯ МИССИЯ</div><div class="row between"><button class="btn secondary" onclick="shiftMonth(-1)">‹</button><strong id="monthTitle"></strong><button class="btn secondary" onclick="shiftMonth(1)">›</button></div><div class="daygrid" id="calendarGrid"></div><div class="small muted" id="selectedDateLabel"></div></div>
+  <div class="section-head"><span>ЗАДАЧИ ВЫБРАННОГО ДНЯ</span><button class="btn ghost" onclick="openTask()">＋ Добавить</button></div><div id="calendarTasks"></div>
+</section>
+
+<section id="learn" class="screen">
+  <div class="panel"><div class="panel-title">УЧЕБНЫЕ НАПРАВЛЕНИЯ</div><div class="small muted">Отмечай завершённые уроки. Прогресс сохраняется на этом устройстве.</div></div>
+  <div id="courses"></div>
+
+  <div class="section-head">АНГЛИЙСКИЙ / ПОШАГОВЫЙ КУРС A1–B1</div>
+  <div class="course" id="englishCourse">
+    <div class="row between"><strong>Три уровня обучения</strong><span class="small muted" id="englishCourseProgress">0 / 18 уроков</span></div>
+    <div class="bar"><i id="englishCourseBar" style="width:0%"></i></div>
+    <div class="level-tabs">
+      <button class="btn secondary" id="levelA1" onclick="selectEnglishLevel('A1')">A1 · Начальный</button>
+      <button class="btn secondary" id="levelA2" onclick="selectEnglishLevel('A2')">A2 · Базовый</button>
+      <button class="btn secondary" id="levelB1" onclick="selectEnglishLevel('B1')">B1 · Средний</button>
+    </div>
+    <div class="small muted" id="englishLevelDescription"></div>
+    <div id="englishLessonList"></div>
+  </div>
+
+  <div class="section-head">АНГЛИЙСКИЙ / ТРЕНАЖЁР СЛОВ</div>
+  <div class="course" id="englishTrainer">
+    <div class="row between"><strong>Карточки слов</strong><span class="small muted" id="vocabCounter">1 / 10</span></div>
+    <div class="panel" style="margin:12px 0;background:#0e140f;text-align:center">
+      <div class="small muted">АНГЛИЙСКОЕ СЛОВО</div>
+      <div id="vocabWord" style="font-size:30px;font-weight:850;letter-spacing:1px;margin:12px 0">hello</div>
+      <div id="vocabTranslation" class="muted" style="font-size:17px;min-height:26px">Нажми «Показать перевод»</div>
+      <div id="vocabExample" class="small muted" style="margin-top:8px;min-height:18px"></div>
+    </div>
+    <div class="row"><button class="btn secondary" style="flex:1" onclick="revealWord()">Показать перевод</button><button class="btn" style="flex:1" onclick="nextWord()">Следующее слово →</button></div>
+  </div>
+
+  <div class="section-head">АНГЛИЙСКИЙ / ГОВОРЕНИЕ И ПРОИЗНОШЕНИЕ</div>
+  <div class="course" id="voicePractice">
+    <div class="row between"><strong>Повтори фразу вслух</strong><span class="small muted" id="voiceCounter">1 / 8</span></div>
+    <div class="voice-line">
+      <div class="small muted">ФРАЗА НА АНГЛИЙСКОМ</div>
+      <div class="voice-phrase" id="voicePhrase">Hello! How are you?</div>
+      <div class="voice-translation" id="voiceTranslation">Привет! Как дела?</div>
+    </div>
+    <div class="voice-actions">
+      <button class="btn secondary" onclick="speakPhrase()">▶ Прослушать</button>
+      <button class="btn" onclick="startPronunciation()">🎙 Повторить</button>
+    </div>
+    <label for="voiceManual">Если проверка голосом недоступна, введи фразу, которую произнёс</label>
+    <input class="voice-input" id="voiceManual" type="text" placeholder="Напиши фразу на английском">
+    <button class="btn ghost" style="width:100%" onclick="checkManualPronunciation()">Проверить текст</button>
+    <div class="voice-feedback" id="voiceFeedback">Сначала прослушай фразу, затем повтори её вслух.</div>
+    <div class="row between" style="margin-top:10px">
+      <span class="small muted" id="voiceStats">Практика: 0 фраз</span>
+      <button class="btn secondary" onclick="nextVoicePhrase()">Следующая фраза →</button>
+    </div>
+    <div class="small muted" style="margin-top:10px">Распознавание речи зависит от браузера и разрешения на микрофон. Если оно не поддерживается, используй текстовую проверку и повторяй фразу самостоятельно.</div>
+  </div>
+  <div class="section-head">ПРОВЕРКА ЗНАНИЙ / МИНИ-ТЕСТ</div>
+  <div class="course" id="englishQuiz">
+    <div class="row between"><strong id="quizProgress">Вопрос 1 из 5</strong><span class="small muted" id="quizScore">Счёт: 0</span></div>
+    <p id="quizQuestion" style="font-size:16px;font-weight:700;line-height:1.4">Как переводится «hello»?</p>
+    <div id="quizAnswers" class="quiz-answers"></div>
+    <div id="quizFeedback" class="small muted" style="min-height:22px;margin-top:10px"></div>
+    <button class="btn secondary" id="quizNext" style="width:100%;margin-top:8px" onclick="nextQuizQuestion()" disabled>Следующий вопрос</button>
+    <button class="btn ghost" id="quizRestart" style="width:100%;margin-top:8px;display:none" onclick="startQuiz()">Пройти тест ещё раз</button>
+  </div>
+  <div class="notice" id="englishStats">Завершённые тесты и лучший результат будут сохраняться на этом устройстве.</div>
+  <div class="section-head">ПЛАН НА 30 ДНЕЙ</div><div id="curriculum"></div>
+</section>
+
+<section id="work" class="screen">
+  <div class="panel">
+    <div class="panel-title">РАБОЧАЯ МИССИЯ / ЕЖЕДНЕВНАЯ ЦЕЛЬ</div>
+    <div class="progress-top"><div><div class="percent" id="workMinutes">0</div><div class="small muted">из 120 минут сегодня</div></div><div class="ring" id="workRing"><span>▣</span></div></div>
+    <div class="bar"><i id="workBar"></i></div>
+    <div class="row between small muted"><span id="workProgressLabel">0% выполнено</span><span>09:00–11:00</span></div>
+  </div>
+  <div class="section-head">ДОБАВИТЬ РАБОЧУЮ СЕССИЮ</div>
+  <div class="panel">
+    <label>Чем занимался</label><input id="workTitle" maxlength="90" placeholder="Например, рабочие задачи / проект">
+    <div class="formgrid"><div><label>Длительность, минут</label><input id="workDuration" type="number" min="5" max="240" value="60"></div><div><label>Дата</label><input id="workDate" type="date"></div></div>
+    <label>Результат / заметка</label><textarea id="workNote" rows="2" placeholder="Что удалось сделать?"></textarea>
+    <button class="btn" style="width:100%" onclick="addWorkEntry()">＋ Сохранить рабочую сессию</button>
+  </div>
+  <div class="section-head">РАБОЧИЕ ЗАПИСИ</div><div id="workEntries"></div>
+  <div class="notice">Цель — 120 минут в день. Можно записать две сессии по часу или одну на два часа. Отмечай фактически отработанное время.</div>
+</section>
+
+<section id="sport" class="screen">
+  <div class="panel"><div class="panel-title">ТРЕНИРОВКА ДЛЯ НАЧИНАЮЩЕГО</div><div class="notice">Начинай спокойно, оставляй запас сил. При боли остановись. Между силовыми днями — восстановление.</div>
+  <div class="routine"><time>2×10</time><span>▣</span><span>Приседания</span></div><div class="routine"><time>2×8</time><span>▣</span><span>Отжимания от опоры</span></div><div class="routine"><time>2×12</time><span>▣</span><span>Ягодичный мостик</span></div><div class="routine"><time>2×8</time><span>▣</span><span>Выпады назад с опорой на каждую ногу</span></div><div class="routine"><time>2×20с</time><span>▣</span><span>Планка</span></div><button class="btn" style="width:100%;margin-top:8px" onclick="openWorkout()">＋ Записать тренировку</button></div>
+  <div class="section-head">ИСТОРИЯ ТРЕНИРОВОК</div><div id="workoutList"></div>
+</section>
+
+<section id="profile" class="screen">
+  <div class="panel" style="text-align:center"><div style="font-size:44px;color:var(--olive)">⬡</div><h2 style="letter-spacing:2px;margin:5px">RONIN OPERATIVE</h2><div class="sub">PERSONAL DEVELOPMENT SYSTEM</div></div>
+  <div class="stats"><div class="stat"><strong id="statDone">0</strong><span>Задач выполнено</span></div><div class="stat"><strong id="statWorkouts">0</strong><span>Тренировок</span></div><div class="stat"><strong id="statLessons">0</strong><span>Уроков</span></div></div>
+  <div class="section-head">ДАННЫЕ И РЕЗЕРВНАЯ КОПИЯ</div>
+  <div class="panel"><p class="small muted">Прогресс хранится локально в браузере. Экспортируй резервную копию время от времени, чтобы не потерять данные.</p><div class="row"><button class="btn" onclick="exportData()">Экспорт данных</button><button class="btn secondary" onclick="document.getElementById('importFile').click()">Импорт</button></div><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)"></div>
+  <div class="notice">Подсказка: после добавления на главный экран открывай RONIN с его иконки. Не очищай данные Safari, если не сделал резервную копию.</div>
+  <div class="section-head">УПРАВЛЕНИЕ</div><button class="btn ghost" onclick="resetProgress()">Сбросить весь прогресс</button>
+</section>
+</div>
+
+<nav>
+<button class="active" data-tab="home" onclick="showTab('home',this)"><b>⌂</b>Сегодня</button>
+<button data-tab="calendar" onclick="showTab('calendar',this)"><b>▦</b>Календарь</button>
+<button data-tab="learn" onclick="showTab('learn',this)"><b>▤</b>Обучение</button>
+<button data-tab="work" onclick="showTab('work',this)"><b>▣</b>Работа</button>
+<button data-tab="sport" onclick="showTab('sport',this)"><b>⚑</b>Спорт</button>
+<button data-tab="profile" onclick="showTab('profile',this)"><b>◉</b>Профиль</button>
+</nav>
+
+<dialog id="taskDialog"><form method="dialog" id="taskForm"><h3>Новая задача</h3><label>Название</label><input id="taskTitle" required maxlength="90" placeholder="Например, практика Python"><div class="formgrid"><div><label>Направление</label><select id="taskCategory"><option>Личное</option><option>Спорт</option><option>Программирование</option><option>Кибербезопасность</option><option>FPV</option><option>Английский</option><option>Работа</option><option>Дисциплина</option></select></div><div><label>Время</label><input id="taskTime" type="time" value="11:00"></div></div><label>Дата</label><input id="taskDate" type="date"><div class="actions"><button class="btn secondary" value="cancel">Отмена</button><button class="btn" id="saveTask" value="default">Сохранить</button></div></form></dialog>
+<dialog id="workoutDialog"><form method="dialog" id="workoutForm"><h3>Записать тренировку</h3><label>Название</label><input id="workoutTitle" value="Тренировка всего тела" required><label>Упражнения / заметки</label><textarea id="workoutDetails" rows="3">Приседания, отжимания от опоры, мостик, планка</textarea><label>Длительность, минут</label><input id="workoutDuration" type="number" min="5" max="240" value="30"><div class="actions"><button class="btn secondary" value="cancel">Отмена</button><button class="btn" id="saveWorkout" value="default">Сохранить</button></div></form></dialog>
+
+<script>
+const KEY='ronin_discipline_v1';
+const curriculum=[
+["Неделя 1 — Фундамент",["Python: установка и первая программа","Переменные и типы данных","Числа, строки и операции","Условия if / else","Циклы for и while","Простые практические задачи","Повторение недели"]],
+["Неделя 2 — Основы",["Списки и словари Python","Функции","Пользовательский ввод","Linux: командная строка","Файлы и папки Linux","TCP, UDP и порты","Повторение недели"]],
+["Неделя 3 — Практика",["Файлы в Python","Модули и импорт","Отладка программы","DNS и HTTP/HTTPS","Wireshark: интерфейс и фильтры","OWASP: обзор веб-рисков","Повторение недели"]],
+["Неделя 4 — Закрепление",["Создать небольшую программу","Улучшить программу и обработать ошибки","Повторить основы Python","Основы безопасной настройки системы","Учебная лаборатория по кибербезопасности","Разбор результатов","Итоговое повторение"]],
+["Финиш",["День 29: контрольные задания","День 30: итоги и план следующего месяца"]]
+];
+const coursesSeed=[
+{id:'python',title:'Python с нуля',subtitle:'Программирование',symbol:'⌘',total:12,done:0},
+{id:'cyber',title:'Основы кибербезопасности',subtitle:'Linux • сети • защита',symbol:'⌑',total:12,done:0},
+{id:'fpv',title:'FPV-пилотирование',subtitle:'Управление в симуляторе',symbol:'✈',total:12,done:0},
+{id:'english',title:'Английский язык с нуля',subtitle:'Слова • грамматика • аудирование • речь',symbol:'文',total:12,done:0}
+];
+const fpvLessons=['Знакомство со стиками и осями','Режимы Angle, Horizon и Acro','Удержание высоты и направления','Плавный газ и прямолинейный полёт','Плавные повороты','Полёт по восьмёрке','Контроль скорости','Точность прохождения ворот','Полёт по маршруту','Комбинация манёвров','Работа над ошибками','Контрольный полёт'];
+const englishLessons=['Знакомство и приветствия: Hello, How are you?','Личные местоимения и глагол to be','Числа, даты и время','Повседневные слова и выражения','Present Simple: обычные действия','Вопросы и отрицания','Семья, дом и работа: базовая лексика','Артикли a, an, the','Present Continuous: что происходит сейчас','Аудирование: короткие диалоги','Практика речи: рассказ о себе','Повторение и мини-тест'];
+const cyberLessons=['Что такое кибербезопасность','Как работает интернет','IP- и MAC-адреса','TCP и UDP','DNS и HTTP/HTTPS','Знакомство с Linux','Команды и файловая система','Пользователи и права доступа','Порты и сетевые службы','Wireshark: анализ учебного трафика','OWASP Top 10: обзор','Практика в легальной лаборатории'];
+
+const englishWords=[
+['hello','привет','Hello! How are you? — Привет! Как дела?'],['please','пожалуйста','Please help me. — Пожалуйста, помоги мне.'],['thank you','спасибо','Thank you for your help. — Спасибо за помощь.'],['work','работа; работать','I work every day. — Я работаю каждый день.'],['learn','учиться; изучать','I learn English. — Я изучаю английский.'],['water','вода','I drink water. — Я пью воду.'],['time','время','What time is it? — Который час?'],['today','сегодня','Today is a good day. — Сегодня хороший день.'],['friend','друг','He is my friend. — Он мой друг.'],['understand','понимать','I understand. — Я понимаю.']
+];
+const voicePhrases=[
+['Hello! How are you?','Привет! Как дела?'],
+['My name is Alex.','Меня зовут Алекс.'],
+['I am learning English.','Я изучаю английский.'],
+['I work from nine to eleven.','Я работаю с девяти до одиннадцати.'],
+['Could you help me, please?','Не могли бы вы мне помочь?'],
+['I do not understand.','Я не понимаю.'],
+['Please speak more slowly.','Пожалуйста, говорите медленнее.'],
+['I practice every day.','Я практикуюсь каждый день.']
+];
+const englishQuizQuestions=[
+{q:'Как переводится «hello»?',a:['Пока','Привет','Спасибо'],c:1,why:'Hello — привет или здравствуйте.'},
+{q:'Выбери правильный перевод: «I work».',a:['Я работаю','Я отдыхаю','Я учусь'],c:0,why:'I — я, work — работаю.'},
+{q:'Как сказать «спасибо»?',a:['Please','Sorry','Thank you'],c:2,why:'Thank you — спасибо.'},
+{q:'Выбери правильное местоимение для «они».',a:['We','They','He'],c:1,why:'They означает «они».'},
+{q:'Что означает «today»?',a:['Завтра','Вчера','Сегодня'],c:2,why:'Today — сегодня.'},
+{q:'Заполни пропуск: I ___ a student.',a:['am','is','are'],c:0,why:'С I используется форма am: I am.'},
+{q:'Как переводится «water»?',a:['Еда','Вода','Дом'],c:1,why:'Water — вода.'},
+{q:'Выбери правильное приветствие.',a:['Good morning','Good night (перед началом дня)','Goodbye'],c:0,why:'Good morning — доброе утро.'}
+];
+let data=loadData();
+let selected=new Date();selected.setHours(0,0,0,0);let monthCursor=new Date(selected.getFullYear(),selected.getMonth(),1);
+function loadData(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x)return x}catch(e){}return {tasks:[],courses:coursesSeed.map(c=>({...c})),workouts:[],workEntries:[],startDate:new Date().toISOString().slice(0,10)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+function migrateData(){if(!data.englishStats)data.englishStats={tests:0,best:0,last:0};if(!data.englishVoice)data.englishVoice={practiced:0,checked:0};if(!data.englishCourseCompleted)data.englishCourseCompleted={};if(!Array.isArray(data.workEntries))data.workEntries=[];if(!Array.isArray(data.courses))data.courses=coursesSeed.map(c=>({...c}));for(const seed of coursesSeed){if(!data.courses.some(c=>c.id===seed.id))data.courses.push({...seed});}}
+function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function parseDate(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(id,btn){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===btn));if(id==='calendar')renderCalendar();if(id==='learn')renderCourses();if(id==='work')renderWork();if(id==='sport')renderWorkouts();if(id==='profile')renderProfile()}
+function renderAll(){document.getElementById('dateLabel').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();renderHome();renderCalendar();renderCourses();renderWork();renderWorkouts();renderProfile()}
+function renderHome(){const k=dateKey(selected),items=data.tasks.filter(t=>t.date===k),done=items.filter(t=>t.done).length,p=items.length?Math.round(done/items.length*100):0;document.getElementById('percent').textContent=p+'%';document.getElementById('ring').style.setProperty('--p',p+'%');document.getElementById('progressBar').style.width=p+'%';document.getElementById('doneCount').textContent=done+' выполнено';document.getElementById('allCount').textContent=items.length+' всего';document.getElementById('taskHeading').textContent=k===dateKey(new Date())?'ЗАДАЧИ НА СЕГОДНЯ':'ЗАДАЧИ / '+parseDate(k).toLocaleDateString('ru-RU');document.getElementById('taskList').innerHTML=taskMarkup(items)}
+function taskMarkup(items){if(!items.length)return '<div class="empty">На эту дату задач пока нет.<br>Добавь первую задачу.</div>';return items.sort((a,b)=>a.time.localeCompare(b.time)).map(t=>`<div class="task"><button class="check ${t.done?'done':''}" onclick="toggleTask('${t.id}')">${t.done?'✓':''}</button><div class="task-main"><div class="task-name ${t.done?'done':''}">${escapeHtml(t.title)}</div><div class="meta">${escapeHtml(t.category)} • ${t.time}</div></div><button class="btn ghost" onclick="deleteTask('${t.id}')">×</button></div>`).join('')}
+function toggleTask(id){const t=data.tasks.find(x=>x.id===id);if(t)t.done=!t.done;save()}
+function deleteTask(id){if(confirm('Удалить эту задачу?')){data.tasks=data.tasks.filter(x=>x.id!==id);save()}}
+function openTask(){document.getElementById('taskDate').value=dateKey(selected);document.getElementById('taskDialog').showModal()}
+document.getElementById('saveTask').addEventListener('click',e=>{e.preventDefault();const title=document.getElementById('taskTitle').value.trim();if(!title)return;data.tasks.push({id:crypto.randomUUID(),title,category:document.getElementById('taskCategory').value,time:document.getElementById('taskTime').value,date:document.getElementById('taskDate').value,done:false});document.getElementById('taskDialog').close();document.getElementById('taskTitle').value='';save()});
+function renderCalendar(){const y=monthCursor.getFullYear(),m=monthCursor.getMonth(),first=new Date(y,m,1),offset=(first.getDay()+6)%7,total=new Date(y,m+1,0).getDate();document.getElementById('monthTitle').textContent=first.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});let out=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>`<div class="day" style="border:0;background:none;font-size:10px">${x}</div>`).join('');for(let i=0;i<offset;i++)out+='<div></div>';for(let d=1;d<=total;d++){const dt=new Date(y,m,d),k=dateKey(dt),has=data.tasks.some(t=>t.date===k),sel=k===dateKey(selected);out+=`<button class="day ${sel?'sel':''} ${has?'has':''}" onclick="pickDate('${k}')">${d}</button>`}document.getElementById('calendarGrid').innerHTML=out;document.getElementById('selectedDateLabel').textContent=selected.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});document.getElementById('calendarTasks').innerHTML=taskMarkup(data.tasks.filter(t=>t.date===dateKey(selected)))}
+function pickDate(k){selected=parseDate(k);renderCalendar();renderHome()}
+function shiftMonth(n){monthCursor=new Date(monthCursor.getFullYear(),monthCursor.getMonth()+n,1);renderCalendar()}
+function renderCourses(){if(!data.courses||!data.courses.length)data.courses=coursesSeed;document.getElementById('courses').innerHTML=data.courses.map(c=>{const p=Math.round(c.done/c.total*100);return `<div class="course"><div class="row"><div style="font-size:25px;color:var(--olive)">${c.symbol}</div><div style="flex:1"><h3>${c.title}</h3><div class="small muted">${c.subtitle}</div></div><strong>${p}%</strong></div><div class="bar"><i style="width:${p}%"></i></div><div class="row between"><span class="small muted">${c.done} из ${c.total} уроков</span><button class="btn secondary" onclick="lessonPlus('${c.id}')">Урок +</button></div></div>`}).join('');document.getElementById('curriculum').innerHTML=curriculum.map((w,i)=>`<div class="course"><strong>${w[0]}</strong><ol class="small muted">${w[1].map(x=>`<li>${x}</li>`).join('')}</ol></div>`).join('')+`<div class="course"><strong>Английский — курс A1–B1 (18 уроков)</strong><ol class="small muted">${englishLessons.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;renderEnglishTrainer();renderVoicePractice();renderEnglishCourse()}
+
+const englishCourseLessons=[
+{level:'A1',title:'Приветствия и знакомство',grammar:'Личные местоимения I / you / he / she и простые фразы знакомства.',words:'hello — привет; name — имя; nice — приятно; meet — встречать.',task:'Переведи: «Меня зовут Анна».',answer:'my name is anna',phrase:'My name is Anna.',tip:'Шаблон: My name is… / I am…'},
+{level:'A1',title:'Глагол to be',grammar:'I am, you are, he is, she is, it is, we are, they are.',words:'student — студент; ready — готов; tired — уставший; happy — счастливый.',task:'Заполни пропуск: They ___ ready.',answer:'are',phrase:'They are ready.',tip:'С местоимением they используется are.'},
+{level:'A1',title:'Числа, даты и время',grammar:'What time is it? / It is… Предлоги времени at, on, in.',words:'today — сегодня; tomorrow — завтра; morning — утро; hour — час.',task:'Переведи: «Сейчас семь часов».',answer:'it is seven oclock',phrase:'It is seven o’clock.',tip:'Для времени обычно используется at: at seven o’clock.'},
+{level:'A1',title:'Артикли и предметы вокруг',grammar:'A / an для одного неопределённого предмета; the для конкретного.',words:'a book — книга; an apple — яблоко; a phone — телефон; the door — дверь.',task:'Выбери артикль: ___ apple.',answer:'an',phrase:'This is an apple.',tip:'An ставится перед гласным звуком.'},
+{level:'A1',title:'Present Simple: привычки',grammar:'I work. He works. Для he / she / it обычно добавляется -s.',words:'work — работать; learn — учиться; train — тренироваться; every day — каждый день.',task:'Заполни: She ___ English every day.',answer:'learns',phrase:'She learns English every day.',tip:'В утвердительной форме Present Simple после she добавляется -s.'},
+{level:'A1',title:'Вопросы и отрицания',grammar:'Do / does в вопросах; don’t / doesn’t в отрицаниях.',words:'speak — говорить; understand — понимать; like — нравиться; question — вопрос.',task:'Составь вопрос: «Ты говоришь по-английски?»',answer:'do you speak english',phrase:'Do you speak English?',tip:'С I / you / we / they используем do.'},
+{level:'A2',title:'Past Simple: прошлое',grammar:'Правильные глаголы + -ed; частые неправильные формы: go → went, have → had.',words:'yesterday — вчера; visited — посетил; went — пошёл; bought — купил.',task:'Заполни: Yesterday I ___ to work.',answer:'went',phrase:'Yesterday I went to work.',tip:'Go — неправильный глагол, его прошедшая форма went.'},
+{level:'A2',title:'Будущие планы: going to',grammar:'am / is / are + going to + глагол для планов и намерений.',words:'plan — план; tomorrow — завтра; travel — путешествовать; practice — практиковаться.',task:'Заполни: I am going to ___ English.',answer:'study',phrase:'I am going to study English.',tip:'После going to используется начальная форма глагола.'},
+{level:'A2',title:'Исчисляемые и неисчисляемые',grammar:'many для исчисляемых; much для неисчисляемых; some / any.',words:'water — вода; money — деньги; questions — вопросы; information — информация.',task:'Выбери слово: How ___ water do you need?',answer:'much',phrase:'How much water do you need?',tip:'Water — неисчисляемое существительное.'},
+{level:'A2',title:'Сравнения',grammar:'Прилагательные: smaller, faster; конструкции more interesting и the best.',words:'bigger — больше; faster — быстрее; better — лучше; than — чем.',task:'Заполни: A train is usually ___ than a bicycle.',answer:'faster',phrase:'A train is faster than a bicycle.',tip:'Короткие прилагательные часто получают окончание -er.'},
+{level:'A2',title:'Модальные глаголы',grammar:'Can / can’t — способность; must — необходимость; should — совет.',words:'can — мочь; must — должен; should — следует; improve — улучшать.',task:'Переведи одним словом: «Ты должен практиковаться». Вставь: You ___ practice.',answer:'must',phrase:'You must practice.',tip:'Must выражает сильную необходимость.'},
+{level:'A2',title:'Present Continuous',grammar:'am / is / are + глагол-ing для действия прямо сейчас.',words:'working — работающий; studying — изучающий; listening — слушающий; now — сейчас.',task:'Заполни: I am ___ now. (work)',answer:'working',phrase:'I am working now.',tip:'После am / is / are добавь -ing.'},
+{level:'B1',title:'Present Perfect',grammar:'have / has + третья форма глагола. Опыт и результат к настоящему моменту.',words:'already — уже; yet — ещё; ever — когда-либо; never — никогда.',task:'Заполни: I have ___ finished my task.',answer:'already',phrase:'I have already finished my task.',tip:'Already часто используется в утвердительных предложениях.'},
+{level:'B1',title:'Past Continuous',grammar:'was / were + глагол-ing для процесса в определённый момент прошлого.',words:'while — пока; when — когда; driving — ведущий; sleeping — спящий.',task:'Заполни: I was ___ when you called. (sleep)',answer:'sleeping',phrase:'I was sleeping when you called.',tip:'После was / were ставим форму с -ing.'},
+{level:'B1',title:'Условные предложения First Conditional',grammar:'If + Present Simple, will + глагол. Реальное возможное условие.',words:'if — если; unless — если не; result — результат; improve — улучшить.',task:'Заполни: If I study, I ___ improve.',answer:'will',phrase:'If I study, I will improve.',tip:'В части с if обычно не ставим will.'},
+{level:'B1',title:'Фразовые глаголы',grammar:'Глагол + частица меняют значение: find out, give up, look for, turn on.',words:'find out — выяснить; give up — сдаться; look for — искать; turn on — включить.',task:'Какой фразовый глагол означает «не сдаваться»? Введи: never ___ up.',answer:'give',phrase:'Never give up.',tip:'Give up означает «сдаться» или «бросить».'},
+{level:'B1',title:'Связная речь и мнение',grammar:'Связки: because, although, however, in my opinion.',words:'opinion — мнение; reason — причина; however — однако; although — хотя.',task:'Вставь связку: I practice every day ___ I want to improve.',answer:'because',phrase:'I practice every day because I want to improve.',tip:'Because вводит причину.'},
+{level:'B1',title:'Рабочее общение и письма',grammar:'Вежливые просьбы: Could you…? / Would you mind…? Короткое деловое сообщение.',words:'meeting — встреча; schedule — расписание; deadline — срок; attached — приложенный.',task:'Выбери вежливое начало просьбы: ___ you help me, please?',answer:'could',phrase:'Could you help me, please?',tip:'Could звучит вежливее, чем can.'}
+];
+let englishLevel='A1';
+function selectEnglishLevel(level){englishLevel=level;renderEnglishCourse();}
+function englishCourseKey(i){return 'en'+i;}
+function renderEnglishCourse(){
+ const completed=data.englishCourseCompleted||{};
+ const done=Object.values(completed).filter(Boolean).length;
+ document.getElementById('englishCourseProgress').textContent=done+' / '+englishCourseLessons.length+' уроков';
+ document.getElementById('englishCourseBar').style.width=Math.round(done/englishCourseLessons.length*100)+'%';
+ ['A1','A2','B1'].forEach(l=>document.getElementById('level'+l).classList.toggle('active',l===englishLevel));
+ const desc={A1:'A1 · Начальный уровень: базовые фразы, простая грамматика и знакомство.',A2:'A2 · Базовый уровень: повседневные ситуации, прошлое и будущее, просьбы.',B1:'B1 · Средний уровень: более свободная речь, опыт, аргументы и рабочее общение.'};
+ document.getElementById('englishLevelDescription').textContent=desc[englishLevel];
+ const items=englishCourseLessons.map((x,i)=>({...x,i})).filter(x=>x.level===englishLevel);
+ document.getElementById('englishLessonList').innerHTML=items.map(x=>{
+  const isDone=!!completed[englishCourseKey(x.i)];
+  return `<div class="lesson-card ${isDone?'completed':''}" id="englishLesson${x.i}">
+   <div class="row between"><h4>${x.i+1}. ${escapeHtml(x.title)}</h4><span class="small muted">${isDone?'✓ Готово':x.level}</span></div>
+   <div class="lesson-meta">${x.level} · Урок ${items.indexOf(x)+1} из ${items.length}</div>
+   <div class="lesson-detail"><b>Грамматика:</b> ${escapeHtml(x.grammar)}</div>
+   <div class="lesson-detail"><b>Слова:</b> ${escapeHtml(x.words)}</div>
+   <div class="lesson-detail"><b>Практика:</b> ${escapeHtml(x.tip)}</div>
+   <div class="lesson-exercise"><b class="small">ЗАДАНИЕ</b><div class="lesson-detail">${escapeHtml(x.task)}</div>
+    <input id="englishAnswer${x.i}" type="text" placeholder="Твой ответ" autocomplete="off">
+    <div class="lesson-actions"><button class="btn secondary" onclick="listenEnglishLesson(${x.i})">▶ Слушать пример</button><button class="btn" onclick="checkEnglishLesson(${x.i})">Проверить</button></div>
+    <div class="lesson-feedback" id="englishFeedback${x.i}"></div>
+   </div>
+   <div class="lesson-actions"><button class="btn ${isDone?'secondary':'ghost'}" onclick="toggleEnglishLesson(${x.i})">${isDone?'Снять отметку':'Отметить урок завершённым'}</button></div>
+  </div>`;
+ }).join('');
+}
+function normalizeEnglishAnswer(s){return String(s||'').toLowerCase().trim().replace(/[’']/g,'').replace(/[.,!?]/g,'').replace(/\s+/g,' ');}
+function checkEnglishLesson(i){
+ const lesson=englishCourseLessons[i],answer=normalizeEnglishAnswer(document.getElementById('englishAnswer'+i).value),expected=normalizeEnglishAnswer(lesson.answer);
+ const feedback=document.getElementById('englishFeedback'+i);
+ if(!answer){feedback.textContent='Введи ответ, затем нажми «Проверить».';return;}
+ const ok=answer===expected;
+ feedback.textContent=ok?'Верно! Отличная работа.':'Пока не совпало. Подсказка: '+lesson.tip;
+ if(ok&&!data.englishCourseCompleted[englishCourseKey(i)]){data.englishCourseCompleted[englishCourseKey(i)]=true;save();renderEnglishCourse();}
+ else if(ok){save();}
+}
+function toggleEnglishLesson(i){data.englishCourseCompleted[englishCourseKey(i)]=!data.englishCourseCompleted[englishCourseKey(i)];save();renderEnglishCourse();}
+function listenEnglishLesson(i){
+ const lesson=englishCourseLessons[i];
+ if(!('speechSynthesis' in window)){alert('Озвучивание не поддерживается этим браузером. Прочитай пример вслух: '+lesson.phrase);return;}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lesson.phrase);u.lang='en-US';u.rate=.86;speechSynthesis.speak(u);
+}
+
+let vocabIndex=0,quizIndex=0,quizScore=0,quizAnswered=false,quizOrder=[];
+function renderEnglishTrainer(){const w=englishWords[vocabIndex%englishWords.length];document.getElementById('vocabCounter').textContent=(vocabIndex%englishWords.length+1)+' / '+englishWords.length;document.getElementById('vocabWord').textContent=w[0];document.getElementById('vocabTranslation').textContent='Нажми «Показать перевод»';document.getElementById('vocabExample').textContent='';document.getElementById('englishStats').textContent=`Тестов пройдено: ${data.englishStats.tests}. Лучший результат: ${data.englishStats.best} из 5. Последний результат: ${data.englishStats.last} из 5.`;}
+function revealWord(){const w=englishWords[vocabIndex%englishWords.length];document.getElementById('vocabTranslation').textContent=w[1];document.getElementById('vocabExample').textContent=w[2];}
+function nextWord(){vocabIndex=(vocabIndex+1)%englishWords.length;renderEnglishTrainer();}
+function startQuiz(){quizOrder=[...englishQuizQuestions].sort(()=>Math.random()-.5).slice(0,5);quizIndex=0;quizScore=0;quizAnswered=false;document.getElementById('quizRestart').style.display='none';document.getElementById('quizNext').style.display='block';renderQuiz();}
+function renderQuiz(){const q=quizOrder[quizIndex];document.getElementById('quizProgress').textContent=`Вопрос ${quizIndex+1} из ${quizOrder.length}`;document.getElementById('quizScore').textContent='Счёт: '+quizScore;document.getElementById('quizQuestion').textContent=q.q;document.getElementById('quizFeedback').textContent='';document.getElementById('quizNext').disabled=true;document.getElementById('quizNext').textContent=quizIndex===quizOrder.length-1?'Завершить тест':'Следующий вопрос';document.getElementById('quizAnswers').innerHTML=q.a.map((a,i)=>`<button class="quiz-answer" onclick="answerQuiz(${i})">${escapeHtml(a)}</button>`).join('');quizAnswered=false;}
+function answerQuiz(i){if(quizAnswered)return;quizAnswered=true;const q=quizOrder[quizIndex],buttons=[...document.querySelectorAll('#quizAnswers button')];buttons.forEach((b,j)=>{b.disabled=true;if(j===q.c)b.classList.add('correct');else if(j===i)b.classList.add('wrong')});if(i===q.c)quizScore++;document.getElementById('quizScore').textContent='Счёт: '+quizScore;document.getElementById('quizFeedback').textContent=(i===q.c?'Верно! ':'Пока неверно. ')+q.why;document.getElementById('quizNext').disabled=false;}
+function nextQuizQuestion(){if(!quizAnswered)return;if(quizIndex<quizOrder.length-1){quizIndex++;renderQuiz();return;}data.englishStats.tests++;data.englishStats.last=quizScore;data.englishStats.best=Math.max(data.englishStats.best,quizScore);localStorage.setItem(KEY,JSON.stringify(data));document.getElementById('quizProgress').textContent='Тест завершён';document.getElementById('quizQuestion').textContent=`Результат: ${quizScore} из 5`;document.getElementById('quizAnswers').innerHTML='';document.getElementById('quizFeedback').textContent=quizScore===5?'Отлично! Идеальный результат.':quizScore>=3?'Хорошая работа. Повтори ошибки и попробуй снова.':'Повтори карточки слов и пройди тест ещё раз.';document.getElementById('quizNext').style.display='none';document.getElementById('quizRestart').style.display='block';document.getElementById('englishStats').textContent=`Тестов пройдено: ${data.englishStats.tests}. Лучший результат: ${data.englishStats.best} из 5. Последний результат: ${data.englishStats.last} из 5.`;}
+
+let voiceIndex=0;
+function renderVoicePractice(){
+  const p=voicePhrases[voiceIndex%voicePhrases.length];
+  document.getElementById('voiceCounter').textContent=(voiceIndex%voicePhrases.length+1)+' / '+voicePhrases.length;
+  document.getElementById('voicePhrase').textContent=p[0];
+  document.getElementById('voiceTranslation').textContent=p[1];
+  document.getElementById('voiceManual').value='';
+  document.getElementById('voiceFeedback').textContent='Сначала прослушай фразу, затем повтори её вслух.';
+  document.getElementById('voiceStats').textContent=`Практика: ${data.englishVoice.practiced} фраз • Проверок: ${data.englishVoice.checked}`;
+}
+function speakPhrase(){
+  if(!('speechSynthesis' in window)){document.getElementById('voiceFeedback').textContent='В этом браузере озвучивание недоступно. Прочитай фразу самостоятельно.';return;}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(voicePhrases[voiceIndex%voicePhrases.length][0]);
+  u.lang='en-US';u.rate=0.88;
+  const voices=speechSynthesis.getVoices();
+  const en=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith('en'));
+  if(en)u.voice=en;
+  u.onstart=()=>document.getElementById('voiceFeedback').textContent='Слушай произношение…';
+  u.onend=()=>document.getElementById('voiceFeedback').textContent='Теперь повтори фразу вслух.';
+  u.onerror=()=>document.getElementById('voiceFeedback').textContent='Не удалось включить озвучивание. Попробуй ещё раз.';
+  speechSynthesis.speak(u);
+}
+function normalizeSpeech(s){return String(s||'').toLowerCase().replace(/[^\p{L}\p{N}\s']/gu,'').replace(/\s+/g,' ').trim();}
+function recordVoiceResult(transcript){
+  const target=normalizeSpeech(voicePhrases[voiceIndex%voicePhrases.length][0]);
+  const heard=normalizeSpeech(transcript);
+  data.englishVoice.checked++;
+  const ok=heard===target||heard.includes(target)||target.includes(heard)&&heard.length>Math.max(4,target.length*.65);
+  if(ok)data.englishVoice.practiced++;
+  save();
+  document.getElementById('voiceFeedback').textContent=ok?`Похоже, получилось! Распознано: “${transcript}”`:`Распознано: “${transcript}”. Сверь с образцом и попробуй ещё раз.`;
+}
+function startPronunciation(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){document.getElementById('voiceFeedback').textContent='Автоматическое распознавание речи не поддерживается этим браузером. Используй поле ниже для текстовой самопроверки и повтори фразу вслух.';return;}
+  try{
+    const rec=new SR();rec.lang='en-US';rec.interimResults=false;rec.maxAlternatives=1;
+    document.getElementById('voiceFeedback').textContent='Слушаю… Разреши доступ к микрофону и произнеси фразу.';
+    rec.onresult=e=>recordVoiceResult(e.results[0][0].transcript);
+    rec.onerror=e=>{document.getElementById('voiceFeedback').textContent=e.error==='not-allowed'?'Нет доступа к микрофону. Разреши его в настройках браузера.':'Не удалось распознать речь. Попробуй ещё раз или используй текстовую проверку.';};
+    rec.onend=()=>{};
+    rec.start();
+  }catch(e){document.getElementById('voiceFeedback').textContent='Не удалось запустить микрофон. Попробуй текстовую проверку.';}
+}
+function checkManualPronunciation(){
+  const v=document.getElementById('voiceManual').value.trim();
+  if(!v){document.getElementById('voiceFeedback').textContent='Сначала введи фразу на английском.';return;}
+  recordVoiceResult(v);
+  document.getElementById('voiceFeedback').textContent='Текст сравнен с образцом. Это не оценка произношения: обязательно произнеси фразу вслух.';
+}
+function nextVoicePhrase(){voiceIndex=(voiceIndex+1)%voicePhrases.length;renderVoicePractice();}
+
+function lessonPlus(id){const c=data.courses.find(x=>x.id===id);if(c&&c.done<c.total)c.done++;save()}
+function addWorkEntry(){const title=document.getElementById('workTitle').value.trim();const minutes=Math.max(0,Math.min(240,Number(document.getElementById('workDuration').value)||0));const date=document.getElementById('workDate').value||dateKey(new Date());if(!title||!minutes){alert('Укажи задачу и длительность.');return;}data.workEntries.unshift({id:crypto.randomUUID(),title,minutes,date,note:document.getElementById('workNote').value.trim()});document.getElementById('workTitle').value='';document.getElementById('workNote').value='';save();}
+function renderWork(){const today=dateKey(new Date()),items=(data.workEntries||[]).filter(x=>x.date===today),minutes=items.reduce((a,x)=>a+x.minutes,0),pct=Math.min(100,Math.round(minutes/120*100));document.getElementById('workMinutes').textContent=minutes;document.getElementById('workRing').style.setProperty('--p',pct+'%');document.getElementById('workBar').style.width=pct+'%';document.getElementById('workProgressLabel').textContent=pct+'% выполнено';document.getElementById('workDate').value=today;const el=document.getElementById('workEntries');el.innerHTML=(data.workEntries||[]).length?data.workEntries.map(x=>`<div class="work-entry"><div class="row between"><strong>${escapeHtml(x.title)}</strong><strong style="color:var(--olive)">${x.minutes} мин</strong></div><div class="small muted">${escapeHtml(x.date)}${x.note?' • '+escapeHtml(x.note):''}</div></div>`).join(''):'<div class="empty">Пока нет рабочих записей. Добавь первую сессию.</div>';}
+function openWorkout(){document.getElementById('workoutDialog').showModal()}
+document.getElementById('saveWorkout').addEventListener('click',e=>{e.preventDefault();data.workouts.unshift({id:crypto.randomUUID(),date:new Date().toISOString(),title:document.getElementById('workoutTitle').value,details:document.getElementById('workoutDetails').value,duration:Number(document.getElementById('workoutDuration').value)||30});document.getElementById('workoutDialog').close();save()});
+function renderWorkouts(){const el=document.getElementById('workoutList');el.innerHTML=data.workouts.length?data.workouts.map(w=>`<div class="course"><div class="row between"><strong>${escapeHtml(w.title)}</strong><span class="small" style="color:var(--olive)">${w.duration} мин</span></div><p class="small muted">${escapeHtml(w.details)}</p><div class="meta">${new Date(w.date).toLocaleDateString('ru-RU')}</div></div>`).join(''):'<div class="empty">Пока нет записей. Добавь первую тренировку.</div>'}
+function renderProfile(){document.getElementById('statDone').textContent=data.tasks.filter(t=>t.done).length;document.getElementById('statWorkouts').textContent=data.workouts.length;document.getElementById('statLessons').textContent=data.courses.reduce((a,c)=>a+c.done,0)}
+function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ronin-backup-'+dateKey(new Date())+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x.tasks)||!Array.isArray(x.courses)||!Array.isArray(x.workouts))throw 0;data=x;save();alert('Резервная копия восстановлена.')}catch(err){alert('Не удалось прочитать файл резервной копии.')}};r.readAsText(f)}
+function resetProgress(){if(confirm('Точно удалить все задачи, уроки и тренировки? Сначала экспортируй резервную копию.')){localStorage.removeItem(KEY);data=loadData();save()}}
+function seedDayOne(){if(data.tasks.length)return;const today=dateKey(new Date());const seeds=[['Утренняя зарядка','Спорт','07:15'],['Английский: приветствия и 10 новых слов','Английский','08:00'],['Рабочая сессия','Работа','09:00'],['Программирование / кибербезопасность','Программирование','11:30'],['FPV: тренировка в симуляторе','FPV','13:00'],['Подведение итогов дня','Дисциплина','20:00']];data.tasks=seeds.map(x=>({id:crypto.randomUUID(),title:x[0],category:x[1],time:x[2],date:today,done:false}));}
+migrateData();seedDayOne();renderAll();startQuiz();
+if('serviceWorker' in navigator && location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+</script>
+</body></html>
